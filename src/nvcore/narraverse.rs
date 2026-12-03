@@ -36,14 +36,10 @@ use crate::{
 pub struct Narraverse {
     core: NarraverseCore,
     verses: NarraverseVerses,
-    pub list_states: NarraverseListStates,
-    pub modals: NarraverseModals,
+    ui_states: NarraverseUIStates,
     pub editor: NarraverseEditor,
-    pub deletion_target: DeletionTarget,
     pub error_message: String,
     pub footer_notification: Option<String>,
-    pub bindhelp_mode: BindhelpMode,
-    pub error_scroll: u16, // temporary
 }
 
 struct NarraverseCore {
@@ -54,6 +50,15 @@ struct NarraverseCore {
 
 struct NarraverseVerses {
     manifest: VerseManifest,
+}
+
+#[derive(Default)] // no need to customize the defaults so derive default it is
+// what the fuck am i talking about
+struct NarraverseUIStates {
+    list_states: NarraverseListStates,
+    modals: NarraverseModals,
+    deletion_target: DeletionTarget,
+    error_scroll: u16,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -70,7 +75,7 @@ pub enum NarraverseState {
     ConfigModal,
     Editor,
     VerseDelete,
-    BindHelp,
+    BindHelp(BindhelpMode),
     Error,
     Quit,
 }
@@ -109,29 +114,33 @@ impl Narraverse {
         match self.get_state() {
             NarraverseState::VersePick => render_worldpick(self, frame, main_layout[1]),
             NarraverseState::VerseEdit => {
-                render_verse_edit(&self.modals.verse_edit_modal, frame, main_layout[1])
+                render_verse_edit(&self.modals_mut().verse_edit_modal, frame, main_layout[1])
             }
             NarraverseState::VerseAreaPick => render_area_pick(self, frame, main_layout[1]),
             NarraverseState::NarrativePick => render_narrative_pick(self, frame, main_layout[1]),
             NarraverseState::NarrativeModal => render_narrative_edit_modal(
-                &self.modals.narrative_edit_modal,
+                &self.modals_mut().narrative_edit_modal,
                 frame,
                 main_layout[1],
             ),
             NarraverseState::EntityPick => render_entity_pick(self, frame, main_layout[1]),
             NarraverseState::EntityModal => {
-                render_entity_edit(&self.modals.entity_edit_modal, frame, main_layout[1])
+                render_entity_edit(&self.modals_mut().entity_edit_modal, frame, main_layout[1])
             }
             NarraverseState::ArtifactPick => render_artifact_pick(self, frame, main_layout[1]),
-            NarraverseState::ArtifactModal => {
-                render_artifact_edit(&self.modals.artifact_edit_modal, frame, main_layout[1])
-            }
-            NarraverseState::ConfigModal => {
-                render_config_edit_modal(&self.modals.config_edit_modal, frame, main_layout[1])
-            }
+            NarraverseState::ArtifactModal => render_artifact_edit(
+                &self.modals_mut().artifact_edit_modal,
+                frame,
+                main_layout[1],
+            ),
+            NarraverseState::ConfigModal => render_config_edit_modal(
+                &self.modals_mut().config_edit_modal,
+                frame,
+                main_layout[1],
+            ),
             NarraverseState::Editor => render_editor(self, frame, main_layout[1]),
             NarraverseState::VerseDelete => render_delete_screen(self, frame, main_layout[1]),
-            NarraverseState::BindHelp => render_bindhelp(self, frame, main_layout[1]),
+            NarraverseState::BindHelp(mode) => render_bindhelp(self, frame, main_layout[1], *mode),
             NarraverseState::Error => render_error_screen(self, frame, main_layout[1]),
             _ => unreachable!(),
         }
@@ -161,14 +170,14 @@ impl Narraverse {
             NarraverseState::ConfigModal => configeditmodal::handle_keys(self, key),
             NarraverseState::Editor => nveditor::handle_keys(self, key),
             NarraverseState::VerseDelete => delete::handle_keys(self, key),
-            NarraverseState::BindHelp => bindhelp::handle_keys(self, key),
+            NarraverseState::BindHelp(_) => bindhelp::handle_keys(self, key),
             NarraverseState::Error => error::handle_keys(self, key),
             _ => {}
         }
     }
 
     pub fn send_error(&mut self, message: String) {
-        self.error_scroll = 0;
+        self.ui_states.error_scroll = 0;
         self.error_message = message;
         self.set_state(NarraverseState::Error);
     }
@@ -204,6 +213,14 @@ impl Narraverse {
         self.core.previous_state = current_state;
     }
 
+    pub fn get_deletion_target(&self) -> &DeletionTarget {
+        &self.ui_states.deletion_target
+    }
+
+    pub fn set_deletion_target(&mut self, target: DeletionTarget) {
+        self.ui_states.deletion_target = target;
+    }
+
     pub fn get_verse_manifest(&self) -> &VerseManifest {
         &self.verses.manifest
     }
@@ -220,6 +237,30 @@ impl Narraverse {
         let Self { editor, verses, .. } = self;
         editor.add_buffer(&verses.manifest, target, uuid)
     }
+
+    pub fn modals_mut(&mut self) -> &mut NarraverseModals {
+        &mut self.ui_states.modals
+    }
+
+    pub fn list_states(&self) -> &NarraverseListStates {
+        &self.ui_states.list_states
+    }
+
+    pub fn list_states_mut(&mut self) -> &mut NarraverseListStates {
+        &mut self.ui_states.list_states
+    }
+
+    pub fn error_scroll(&mut self) -> u16 {
+        self.ui_states.error_scroll
+    }
+
+    pub fn scroll_error_screen(&mut self, up: bool) {
+        self.ui_states.error_scroll = if up {
+            self.ui_states.error_scroll.saturating_sub(1)
+        } else {
+            self.ui_states.error_scroll.saturating_add(1)
+        };
+    }
 }
 
 impl Default for Narraverse {
@@ -227,14 +268,10 @@ impl Default for Narraverse {
         Self {
             core: NarraverseCore::default(),
             verses: NarraverseVerses::default(),
-            list_states: NarraverseListStates::default(),
-            modals: NarraverseModals::default(),
+            ui_states: NarraverseUIStates::default(),
             editor: NarraverseEditor::default(),
-            deletion_target: DeletionTarget::Verse,
             error_message: String::from("No error!"),
             footer_notification: None,
-            bindhelp_mode: BindhelpMode::Editor,
-            error_scroll: 0,
         }
     }
 }

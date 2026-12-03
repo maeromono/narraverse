@@ -37,33 +37,40 @@ pub const EDITOR_BINDINGS: &[(&str, &str)] = &[
     ("Ctrl+Del", "Delete word AFTER cursor"),
 ];
 
-#[derive(Clone, Copy)]
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub enum BindhelpMode {
+    #[default]
+    None,
     Pickmenu,
     Editor,
 }
 
-pub fn render_bindhelp(nv: &mut Narraverse, frame: &mut Frame, area: Rect) {
-    let list = List::new(bindhelp_items(nv.bindhelp_mode))
+pub fn render_bindhelp(nv: &mut Narraverse, frame: &mut Frame, area: Rect, mode: BindhelpMode) {
+    let list = List::new(bindhelp_items(mode))
         .highlight_style(Modifier::REVERSED)
         .block(block_with_title("Key bindings:"));
     frame.render_stateful_widget(
         list,
         center_area(area),
-        &mut nv.list_states.bind_help_liststate,
+        &mut nv.list_states_mut().bind_help_liststate,
     );
 }
 
 pub fn handle_keys(nv: &mut Narraverse, key: &KeyEvent) {
-    if handle_list_keys(&mut nv.list_states.bind_help_liststate, key) {
+    if handle_list_keys(&mut nv.list_states_mut().bind_help_liststate, key) {
         return;
     }
     match key.code {
         KeyCode::F(1) | KeyCode::Esc => {
-            nv.list_states.bind_help_liststate.select(Some(0));
-            let next = match nv.bindhelp_mode {
+            nv.list_states_mut().bind_help_liststate.select(Some(0));
+            let mode = match nv.get_state() {
+                NarraverseState::BindHelp(mode) => *mode,
+                _ => BindhelpMode::None,
+            };
+            let next = match mode {
                 BindhelpMode::Pickmenu => NarraverseState::VerseAreaPick,
                 BindhelpMode::Editor => NarraverseState::Editor,
+                _ => NarraverseState::VersePick,
             };
             nv.set_state(next);
         }

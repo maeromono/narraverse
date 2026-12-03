@@ -10,8 +10,7 @@ use crate::{
 };
 
 pub fn enter_bindhelp(nv: &mut Narraverse, mode: BindhelpMode) {
-    nv.bindhelp_mode = mode;
-    nv.set_state(NarraverseState::BindHelp);
+    nv.set_state(NarraverseState::BindHelp(mode));
 }
 
 pub fn save_current_verse(verses: &mut VerseManifest) -> Result<()> {

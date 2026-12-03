@@ -15,8 +15,9 @@ use crate::{
     utils::decosutils::center_area,
 };
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Default, Clone, Copy, PartialEq, Eq)]
 pub enum DeletionTarget {
+    #[default]
     Verse,
     Narrative(Uuid),
     Entity(Uuid),
@@ -29,7 +30,7 @@ fn confirmation_message(nv: &Narraverse) -> Result<Paragraph<'static>, String> {
         return Err(String::from("No verse selected."));
     }
     let verse = manifest.current_verse();
-    match nv.deletion_target {
+    match *nv.get_deletion_target() {
         DeletionTarget::Verse => Ok(Paragraph::new(format!(
             "Delete Verse \"{}\"?\nIt'll be removed from the index, but will remain on disk.",
             verse.name
@@ -83,7 +84,7 @@ pub fn render_delete_screen(nv: &mut Narraverse, frame: &mut Frame, area: Rect) 
 pub fn handle_keys(nv: &mut Narraverse, key: &KeyEvent) {
     match key.code {
         KeyCode::Esc => {
-            let next = match nv.deletion_target {
+            let next = match *nv.get_deletion_target() {
                 DeletionTarget::Verse => NarraverseState::VersePick,
                 DeletionTarget::Narrative(_) => NarraverseState::NarrativePick,
                 DeletionTarget::Entity(_) => NarraverseState::EntityPick,
@@ -99,7 +100,7 @@ pub fn handle_keys(nv: &mut Narraverse, key: &KeyEvent) {
 }
 
 fn confirm_delete(nv: &mut Narraverse) {
-    let target = nv.deletion_target;
+    let target = *nv.get_deletion_target();
     let validation: std::result::Result<(), String> = {
         let manifest = nv.get_verse_manifest();
         match target {
@@ -168,24 +169,30 @@ fn confirm_delete(nv: &mut Narraverse) {
     match target {
         DeletionTarget::Verse => {
             nv.editor.purge_all_buffers();
-            nv.list_states.verse_pick_liststate.select(None);
+            nv.list_states_mut().verse_pick_liststate.select(None);
             nv.set_state(NarraverseState::VersePick);
             nv.send_footer_notification(String::from("Verse deleted"));
         }
         DeletionTarget::Narrative(uuid) => {
-            nv.list_states.verse_narrative_pick_liststate.select(None);
+            nv.list_states_mut()
+                .verse_narrative_pick_liststate
+                .select(None);
             nv.editor.remove_buffer_uuid(&uuid);
             nv.set_state(NarraverseState::NarrativePick);
             nv.send_footer_notification(String::from("Narrative deleted"));
         }
         DeletionTarget::Entity(uuid) => {
-            nv.list_states.verse_entity_pick_liststate.select(None);
+            nv.list_states_mut()
+                .verse_entity_pick_liststate
+                .select(None);
             nv.editor.remove_buffer_uuid(&uuid);
             nv.set_state(NarraverseState::EntityPick);
             nv.send_footer_notification(String::from("Entity deleted"));
         }
         DeletionTarget::Artifact(uuid) => {
-            nv.list_states.verse_artifact_pick_liststate.select(None);
+            nv.list_states_mut()
+                .verse_artifact_pick_liststate
+                .select(None);
             nv.editor.remove_buffer_uuid(&uuid);
             nv.set_state(NarraverseState::ArtifactPick);
             nv.send_footer_notification(String::from("Artifact deleted"));

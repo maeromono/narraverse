@@ -32,7 +32,7 @@ pub fn render_footer(nv: &mut Narraverse, frame: &mut Frame, area: Rect) {
         | NarraverseState::ArtifactPick => "e edit, n new, j/k navigate, Enter select",
         NarraverseState::Editor => "Esc back, Alt+x close, Alt+w save, F1 binds",
         NarraverseState::VerseDelete => "Esc cancel, y confirm",
-        NarraverseState::BindHelp => "Esc back",
+        NarraverseState::BindHelp(_) => "Esc back",
         NarraverseState::Error => "Esc back, j/k scroll",
         _ => "",
     };

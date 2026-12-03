@@ -53,13 +53,13 @@ pub fn handle_keys(nv: &mut Narraverse, key: &KeyEvent) {
     match key.code {
         KeyCode::Esc => {
             nv.set_state(NarraverseState::VersePick);
-            reset_textareas(&mut nv.modals.config_edit_modal);
+            reset_textareas(&mut nv.modals_mut().config_edit_modal);
         }
         KeyCode::Enter => confirm_edit(nv),
         _ => {
-            let textarea = &mut nv.modals.config_edit_modal.writtenby_prefill_textarea;
+            let textarea = &mut nv.modals_mut().config_edit_modal.writtenby_prefill_textarea;
             if textarea.input(*key) {
-                nv.modals.config_edit_modal.writtenby_prefill_valid =
+                nv.modals_mut().config_edit_modal.writtenby_prefill_valid =
                     validate_length(textarea, 1, 100);
             }
         }
@@ -67,11 +67,11 @@ pub fn handle_keys(nv: &mut Narraverse, key: &KeyEvent) {
 }
 
 fn confirm_edit(nv: &mut Narraverse) {
-    if !nv.modals.config_edit_modal.writtenby_prefill_valid {
+    if !nv.modals_mut().config_edit_modal.writtenby_prefill_valid {
         return;
     }
     nv.config_mut().default_written_by = nv
-        .modals
+        .modals_mut()
         .config_edit_modal
         .writtenby_prefill_textarea
         .lines()[0]
@@ -82,7 +82,7 @@ fn confirm_edit(nv: &mut Narraverse) {
         nv.send_footer_notification(String::from("Config edited"));
         nv.set_state(NarraverseState::VersePick);
     }
-    reset_textareas(&mut nv.modals.config_edit_modal);
+    reset_textareas(&mut nv.modals_mut().config_edit_modal);
 }
 
 fn reset_textareas(modal: &mut ConfigEditModal) {

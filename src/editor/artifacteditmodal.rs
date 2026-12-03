@@ -92,17 +92,17 @@ pub fn handle_keys(nv: &mut Narraverse, key: &KeyEvent) {
     match key.code {
         KeyCode::Esc => {
             nv.set_state(NarraverseState::ArtifactPick);
-            reset_textareas(&mut nv.modals.artifact_edit_modal);
+            reset_textareas(&mut nv.modals_mut().artifact_edit_modal);
             return;
         }
         KeyCode::Tab => {
-            nv.modals.artifact_edit_modal.current_focus =
-                next_cycle(&nv.modals.artifact_edit_modal.current_focus);
+            nv.modals_mut().artifact_edit_modal.current_focus =
+                next_cycle(&nv.modals_mut().artifact_edit_modal.current_focus);
             return;
         }
         KeyCode::BackTab => {
-            nv.modals.artifact_edit_modal.current_focus =
-                previous_cycle(&nv.modals.artifact_edit_modal.current_focus);
+            nv.modals_mut().artifact_edit_modal.current_focus =
+                previous_cycle(&nv.modals_mut().artifact_edit_modal.current_focus);
             return;
         }
         KeyCode::Enter => {
@@ -111,22 +111,22 @@ pub fn handle_keys(nv: &mut Narraverse, key: &KeyEvent) {
         }
         _ => {}
     }
-    match nv.modals.artifact_edit_modal.current_focus {
+    match nv.modals_mut().artifact_edit_modal.current_focus {
         CurrentFocus::Type => match key.code {
             KeyCode::Left | KeyCode::Char('h') => {
-                nv.modals.artifact_edit_modal.artifact_type =
-                    previous_cycle(&nv.modals.artifact_edit_modal.artifact_type);
+                nv.modals_mut().artifact_edit_modal.artifact_type =
+                    previous_cycle(&nv.modals_mut().artifact_edit_modal.artifact_type);
             }
             KeyCode::Right | KeyCode::Char('l') => {
-                nv.modals.artifact_edit_modal.artifact_type =
-                    next_cycle(&nv.modals.artifact_edit_modal.artifact_type);
+                nv.modals_mut().artifact_edit_modal.artifact_type =
+                    next_cycle(&nv.modals_mut().artifact_edit_modal.artifact_type);
             }
             _ => {}
         },
         CurrentFocus::Name => {
-            let textarea = &mut nv.modals.artifact_edit_modal.artifact_name_textarea;
+            let textarea = &mut nv.modals_mut().artifact_edit_modal.artifact_name_textarea;
             if textarea.input(*key) {
-                nv.modals.artifact_edit_modal.artifact_name_valid =
+                nv.modals_mut().artifact_edit_modal.artifact_name_valid =
                     validate_length(textarea, 1, 100);
             }
         }
@@ -134,7 +134,7 @@ pub fn handle_keys(nv: &mut Narraverse, key: &KeyEvent) {
 }
 
 fn confirm_edit(nv: &mut Narraverse) {
-    let modal = &nv.modals.artifact_edit_modal;
+    let modal = &nv.modals_mut().artifact_edit_modal;
     if !modal.artifact_name_valid {
         return;
     }
@@ -168,7 +168,7 @@ fn confirm_edit(nv: &mut Narraverse) {
         nv.set_state(NarraverseState::ArtifactPick);
         nv.send_footer_notification(String::from("Artifact edited"));
     }
-    reset_textareas(&mut nv.modals.artifact_edit_modal);
+    reset_textareas(&mut nv.modals_mut().artifact_edit_modal);
 }
 
 fn reset_textareas(modal: &mut ArtifactEditModal) {

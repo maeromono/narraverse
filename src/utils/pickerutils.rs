@@ -80,6 +80,7 @@ pub fn bindhelp_items(mode: BindhelpMode) -> Vec<String> {
     let help = match mode {
         BindhelpMode::Pickmenu => PICKMENU_BINDINGS,
         BindhelpMode::Editor => EDITOR_BINDINGS,
+        BindhelpMode::None => &[("Alt+F4", "Summon AI to finish the Verse for you")],
     };
     help.iter()
         .map(|(bind, desc)| format!("{} -- {}", bind, desc))

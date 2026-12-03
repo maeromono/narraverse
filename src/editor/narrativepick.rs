@@ -35,14 +35,17 @@ pub fn render_narrative_pick(nv: &mut Narraverse, frame: &mut Frame, area: Rect)
     frame.render_stateful_widget(
         list,
         narr_pick_layout[0],
-        &mut nv.list_states.verse_narrative_pick_liststate,
+        &mut nv.list_states_mut().verse_narrative_pick_liststate,
     );
     let verse = nv.get_verse_manifest().current_verse(); // if i use the manifest here the compiler will execute me.
     display_narr_info(&nv, verse, frame, narr_pick_layout[1]);
 }
 
 pub fn handle_keys(nv: &mut Narraverse, key: &KeyEvent) {
-    if handle_list_keys(&mut nv.list_states.verse_narrative_pick_liststate, key) {
+    if handle_list_keys(
+        &mut nv.list_states_mut().verse_narrative_pick_liststate,
+        key,
+    ) {
         return;
     }
     match key.code {
@@ -58,7 +61,7 @@ pub fn handle_keys(nv: &mut Narraverse, key: &KeyEvent) {
             nv.set_state(NarraverseState::Editor);
         }
         KeyCode::Char('n') => {
-            nv.modals.narrative_edit_modal =
+            nv.modals_mut().narrative_edit_modal =
                 NarrativeEditModal::default().prefill_writtenby_field(nv);
             nv.set_state(NarraverseState::NarrativeModal);
         }
@@ -69,14 +72,14 @@ pub fn handle_keys(nv: &mut Narraverse, key: &KeyEvent) {
             let Some(modal) = NarrativeEditModal::edit(nv.get_verse_manifest(), uuid) else {
                 return;
             };
-            nv.modals.narrative_edit_modal = modal;
+            nv.modals_mut().narrative_edit_modal = modal;
             nv.set_state(NarraverseState::NarrativeModal);
         }
         KeyCode::Char('d') => {
             let Some(uuid) = selected_narr_uuid(nv) else {
                 return;
             };
-            nv.deletion_target = DeletionTarget::Narrative(uuid);
+            nv.set_deletion_target(DeletionTarget::Narrative(uuid));
             nv.set_state(NarraverseState::VerseDelete);
         }
         _ => {}
@@ -109,7 +112,7 @@ fn display_narr_info(nv: &Narraverse, verse: &Verse, frame: &mut Frame, area: Re
 }
 
 fn selected_narr_uuid(nv: &Narraverse) -> Option<Uuid> {
-    let index = nv.list_states.verse_narrative_pick_liststate.selected()?;
+    let index = nv.list_states().verse_narrative_pick_liststate.selected()?;
     nv.get_verse_manifest()
         .current_verse()
         .narratives

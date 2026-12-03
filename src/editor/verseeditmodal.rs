@@ -65,26 +65,27 @@ pub fn handle_keys(nv: &mut Narraverse, key: &KeyEvent) {
     match key.code {
         KeyCode::Esc => {
             nv.set_state(NarraverseState::VersePick);
-            reset_textareas(&mut nv.modals.verse_edit_modal);
+            reset_textareas(&mut nv.modals_mut().verse_edit_modal);
         }
         KeyCode::Enter => confirm_edit(nv),
         _ => {
-            let textarea = &mut nv.modals.verse_edit_modal.verse_name_textarea;
+            let textarea = &mut nv.modals_mut().verse_edit_modal.verse_name_textarea;
             if textarea.input(*key) {
-                nv.modals.verse_edit_modal.verse_name_valid = validate_length(textarea, 1, 50);
+                nv.modals_mut().verse_edit_modal.verse_name_valid =
+                    validate_length(textarea, 1, 50);
             }
         }
     }
 }
 
 fn confirm_edit(nv: &mut Narraverse) {
-    let modal = &nv.modals.verse_edit_modal;
+    let modal = &nv.modals_mut().verse_edit_modal;
     if !modal.verse_name_valid {
         return;
     }
     let name = modal.verse_name_textarea.lines()[0].clone();
     let mut saved: bool = false;
-    match nv.modals.verse_edit_modal.mode {
+    match nv.modals_mut().verse_edit_modal.mode {
         VerseEditMode::New => {
             let new_verse_uuid = Uuid::now_v7();
             nv.verse_manifest_mut().verses.insert(
@@ -116,7 +117,7 @@ fn confirm_edit(nv: &mut Narraverse) {
     if saved {
         nv.set_state(NarraverseState::VersePick);
     }
-    reset_textareas(&mut nv.modals.verse_edit_modal);
+    reset_textareas(&mut nv.modals_mut().verse_edit_modal);
 }
 
 fn reset_textareas(modal: &mut VerseEdit) {

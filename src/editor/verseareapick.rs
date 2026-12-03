@@ -21,12 +21,12 @@ pub fn render_area_pick(nv: &mut Narraverse, frame: &mut Frame, area: Rect) {
     frame.render_stateful_widget(
         list.block(block_with_title("Select an area:")),
         center_area(area),
-        &mut nv.list_states.verse_area_pick_liststate,
+        &mut nv.list_states_mut().verse_area_pick_liststate,
     );
 }
 
 pub fn handle_keys(nv: &mut Narraverse, key: &KeyEvent) {
-    if handle_list_keys(&mut nv.list_states.verse_area_pick_liststate, key) {
+    if handle_list_keys(&mut nv.list_states_mut().verse_area_pick_liststate, key) {
         return;
     }
     match key.code {
@@ -34,13 +34,20 @@ pub fn handle_keys(nv: &mut Narraverse, key: &KeyEvent) {
         KeyCode::Esc => {
             // cross verse buffers probably won't be possible because of how narraverse is built.
             nv.editor.purge_all_buffers();
-            nv.list_states.verse_narrative_pick_liststate.select(None);
-            nv.list_states.verse_entity_pick_liststate.select(None);
-            nv.list_states.verse_artifact_pick_liststate.select(None);
+            nv.list_states_mut()
+                .verse_narrative_pick_liststate
+                .select(None);
+            nv.list_states_mut()
+                .verse_entity_pick_liststate
+                .select(None);
+            nv.list_states_mut()
+                .verse_artifact_pick_liststate
+                .select(None);
             nv.set_state(NarraverseState::VersePick);
         }
         KeyCode::Enter => {
-            let Some(selected_index) = nv.list_states.verse_area_pick_liststate.selected() else {
+            let Some(selected_index) = nv.list_states_mut().verse_area_pick_liststate.selected()
+            else {
                 return;
             };
             let uuid = nv.get_verse_manifest().verse_uuid;
@@ -52,11 +59,11 @@ pub fn handle_keys(nv: &mut Narraverse, key: &KeyEvent) {
                     let Some(verse_edit) = VerseEdit::edit(nv.get_verse_manifest(), uuid) else {
                         return;
                     };
-                    nv.modals.verse_edit_modal = verse_edit;
+                    nv.modals_mut().verse_edit_modal = verse_edit;
                     NarraverseState::VerseEdit
                 }
                 4 => {
-                    nv.deletion_target = DeletionTarget::Verse;
+                    nv.set_deletion_target(DeletionTarget::Verse);
                     NarraverseState::VerseDelete
                 }
                 _ => todo!(),

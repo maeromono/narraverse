@@ -20,18 +20,18 @@ pub fn render_worldpick(nv: &mut Narraverse, frame: &mut Frame, area: Rect) {
     frame.render_stateful_widget(
         list,
         center_area(area),
-        &mut nv.list_states.verse_pick_liststate,
+        &mut nv.list_states_mut().verse_pick_liststate,
     );
 }
 
 pub fn handle_keys(nv: &mut Narraverse, key: &KeyEvent) {
-    if handle_list_keys(&mut nv.list_states.verse_pick_liststate, key) {
+    if handle_list_keys(&mut nv.list_states_mut().verse_pick_liststate, key) {
         return;
     }
     match key.code {
         KeyCode::Char('q') => nv.set_state(NarraverseState::Quit),
         KeyCode::Enter => {
-            let Some(selected_index) = nv.list_states.verse_pick_liststate.selected() else {
+            let Some(selected_index) = nv.list_states_mut().verse_pick_liststate.selected() else {
                 return;
             };
             let Some(uuid) = nv
@@ -44,7 +44,7 @@ pub fn handle_keys(nv: &mut Narraverse, key: &KeyEvent) {
             nv.set_state(NarraverseState::VerseAreaPick);
         }
         KeyCode::Char('e') => {
-            let Some(selected_index) = nv.list_states.verse_pick_liststate.selected() else {
+            let Some(selected_index) = nv.list_states_mut().verse_pick_liststate.selected() else {
                 return;
             };
             let Some(uuid) = nv
@@ -56,15 +56,15 @@ pub fn handle_keys(nv: &mut Narraverse, key: &KeyEvent) {
             let Some(verse_edit) = VerseEdit::edit(nv.get_verse_manifest(), uuid) else {
                 return;
             };
-            nv.modals.verse_edit_modal = verse_edit;
+            nv.modals_mut().verse_edit_modal = verse_edit;
             nv.set_state(NarraverseState::VerseEdit);
         }
         KeyCode::Char('n') => {
-            nv.modals.verse_edit_modal = VerseEdit::default();
+            nv.modals_mut().verse_edit_modal = VerseEdit::default();
             nv.set_state(NarraverseState::VerseEdit);
         }
         KeyCode::Char('d') => {
-            let Some(selected_index) = nv.list_states.verse_pick_liststate.selected() else {
+            let Some(selected_index) = nv.list_states_mut().verse_pick_liststate.selected() else {
                 return;
             };
             let Some(uuid) = nv
@@ -74,11 +74,11 @@ pub fn handle_keys(nv: &mut Narraverse, key: &KeyEvent) {
                 return;
             };
             nv.verse_manifest_mut().change_current_verse_uuid(uuid);
-            nv.deletion_target = DeletionTarget::Verse;
+            nv.set_deletion_target(DeletionTarget::Verse);
             nv.set_state(NarraverseState::VerseDelete);
         }
         KeyCode::Char('c') => {
-            nv.modals.config_edit_modal = ConfigEditModal::edit(nv.get_config());
+            nv.modals_mut().config_edit_modal = ConfigEditModal::edit(nv.get_config());
             nv.set_state(NarraverseState::ConfigModal);
         }
         _ => {}

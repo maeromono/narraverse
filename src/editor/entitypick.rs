@@ -26,12 +26,12 @@ pub fn render_entity_pick(nv: &mut Narraverse, frame: &mut Frame, area: Rect) {
     frame.render_stateful_widget(
         list,
         center_area(area),
-        &mut nv.list_states.verse_entity_pick_liststate,
+        &mut nv.list_states_mut().verse_entity_pick_liststate,
     );
 }
 
 pub fn handle_keys(nv: &mut Narraverse, key: &KeyEvent) {
-    if handle_list_keys(&mut nv.list_states.verse_entity_pick_liststate, key) {
+    if handle_list_keys(&mut nv.list_states_mut().verse_entity_pick_liststate, key) {
         return;
     }
     match key.code {
@@ -47,7 +47,7 @@ pub fn handle_keys(nv: &mut Narraverse, key: &KeyEvent) {
             nv.set_state(NarraverseState::Editor);
         }
         KeyCode::Char('n') => {
-            nv.modals.entity_edit_modal = EntityEditModal::default();
+            nv.modals_mut().entity_edit_modal = EntityEditModal::default();
             nv.set_state(NarraverseState::EntityModal);
         }
         KeyCode::Char('e') => {
@@ -57,24 +57,24 @@ pub fn handle_keys(nv: &mut Narraverse, key: &KeyEvent) {
             let Some(modal) = EntityEditModal::edit(nv.get_verse_manifest(), uuid) else {
                 return;
             };
-            nv.modals.entity_edit_modal = modal;
+            nv.modals_mut().entity_edit_modal = modal;
             nv.set_state(NarraverseState::EntityModal);
         }
         KeyCode::Char('d') => {
             let Some(uuid) = selected_ent_uuid(nv) else {
                 return;
             };
-            nv.deletion_target = DeletionTarget::Entity(uuid);
+            nv.set_deletion_target(DeletionTarget::Entity(uuid));
             nv.set_state(NarraverseState::VerseDelete);
         }
         KeyCode::Char('J') => {
-            let Some(ind) = nv.list_states.verse_entity_pick_liststate.selected() else {
+            let Some(ind) = nv.list_states_mut().verse_entity_pick_liststate.selected() else {
                 return;
             };
             move_entity(nv, ind, false);
         }
         KeyCode::Char('K') => {
-            let Some(ind) = nv.list_states.verse_entity_pick_liststate.selected() else {
+            let Some(ind) = nv.list_states_mut().verse_entity_pick_liststate.selected() else {
                 return;
             };
             move_entity(nv, ind, true);
@@ -84,7 +84,7 @@ pub fn handle_keys(nv: &mut Narraverse, key: &KeyEvent) {
 }
 
 fn selected_ent_uuid(nv: &Narraverse) -> Option<Uuid> {
-    let index = nv.list_states.verse_entity_pick_liststate.selected()?;
+    let index = nv.list_states().verse_entity_pick_liststate.selected()?;
     nv.get_verse_manifest()
         .current_verse()
         .entities
@@ -103,7 +103,7 @@ fn move_entity(nv: &mut Narraverse, ind: usize, up: bool) {
         return;
     };
     verse.entities.swap_indices(ind, target);
-    nv.list_states
+    nv.list_states_mut()
         .verse_entity_pick_liststate
         .select(Some(target));
 }

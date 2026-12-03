@@ -133,40 +133,45 @@ pub fn handle_keys(nv: &mut Narraverse, key: &KeyEvent) {
     match key.code {
         KeyCode::Esc => {
             nv.set_state(NarraverseState::NarrativePick);
-            reset_textareas(&mut nv.modals.narrative_edit_modal);
+            reset_textareas(&mut nv.modals_mut().narrative_edit_modal);
         }
         KeyCode::Tab => {
-            nv.modals.narrative_edit_modal.current_focus =
-                next_cycle(&nv.modals.narrative_edit_modal.current_focus)
+            nv.modals_mut().narrative_edit_modal.current_focus =
+                next_cycle(&nv.modals_mut().narrative_edit_modal.current_focus)
         }
         KeyCode::BackTab => {
-            nv.modals.narrative_edit_modal.current_focus =
-                previous_cycle(&nv.modals.narrative_edit_modal.current_focus)
+            nv.modals_mut().narrative_edit_modal.current_focus =
+                previous_cycle(&nv.modals_mut().narrative_edit_modal.current_focus)
         }
         KeyCode::Enter => confirm_edit(nv),
-        _ => match &nv.modals.narrative_edit_modal.current_focus {
+        _ => match &nv.modals_mut().narrative_edit_modal.current_focus {
             CurrentFocus::Title => {
-                let textarea = &mut nv.modals.narrative_edit_modal.narrative_name_textarea;
+                let textarea = &mut nv.modals_mut().narrative_edit_modal.narrative_name_textarea;
                 if textarea.input(*key) {
-                    nv.modals.narrative_edit_modal.narrative_name_valid =
+                    nv.modals_mut().narrative_edit_modal.narrative_name_valid =
                         validate_length(textarea, 1, 100);
                 }
             }
             CurrentFocus::WrittenBy => {
-                let textarea = &mut nv.modals.narrative_edit_modal.narrative_writtenby_textarea;
+                let textarea = &mut nv
+                    .modals_mut()
+                    .narrative_edit_modal
+                    .narrative_writtenby_textarea;
                 if textarea.input(*key) {
-                    nv.modals.narrative_edit_modal.narrative_writtenby_valid =
-                        validate_length(textarea, 1, 100);
+                    nv.modals_mut()
+                        .narrative_edit_modal
+                        .narrative_writtenby_valid = validate_length(textarea, 1, 100);
                 }
             }
             CurrentFocus::Date => {
-                let textarea = &mut nv.modals.narrative_edit_modal.narrative_date_textarea;
+                let textarea = &mut nv.modals_mut().narrative_edit_modal.narrative_date_textarea;
                 if textarea.input(*key) {
-                    nv.modals.narrative_edit_modal.narrative_date_valid = validate_date(textarea);
+                    nv.modals_mut().narrative_edit_modal.narrative_date_valid =
+                        validate_date(textarea);
                 }
             }
             CurrentFocus::Summary => {
-                nv.modals
+                nv.modals_mut()
                     .narrative_edit_modal
                     .narrative_summary_textarea
                     .input(*key);
@@ -176,7 +181,7 @@ pub fn handle_keys(nv: &mut Narraverse, key: &KeyEvent) {
 }
 
 fn confirm_edit(nv: &mut Narraverse) {
-    let modal = &nv.modals.narrative_edit_modal;
+    let modal = &nv.modals_mut().narrative_edit_modal;
     if !(modal.narrative_name_valid
         && modal.narrative_writtenby_valid
         && modal.narrative_date_valid)
@@ -227,7 +232,7 @@ fn confirm_edit(nv: &mut Narraverse) {
         nv.set_state(NarraverseState::NarrativePick);
         nv.send_footer_notification(String::from("Narrative edited"));
     }
-    reset_textareas(&mut nv.modals.narrative_edit_modal);
+    reset_textareas(&mut nv.modals_mut().narrative_edit_modal);
 }
 
 fn reset_textareas(modal: &mut NarrativeEditModal) {
