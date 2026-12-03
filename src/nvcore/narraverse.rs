@@ -38,8 +38,6 @@ pub struct Narraverse {
     verses: NarraverseVerses,
     ui_states: NarraverseUIStates,
     pub editor: NarraverseEditor,
-    pub error_message: String,
-    pub footer_notification: Option<String>,
 }
 
 struct NarraverseCore {
@@ -59,6 +57,8 @@ struct NarraverseUIStates {
     modals: NarraverseModals,
     deletion_target: DeletionTarget,
     error_scroll: u16,
+    pub error_message: String,
+    pub footer_notification: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -145,12 +145,12 @@ impl Narraverse {
             _ => unreachable!(),
         }
         render_header(self, frame, main_layout[0]);
-        if let Some(message) = self.footer_notification.clone() {
+        if let Some(message) = self.ui_states.footer_notification.clone() {
             frame.render_widget(
                 Paragraph::new(message).centered().bold().reversed(),
                 main_layout[2],
             );
-            self.footer_notification = None;
+            self.ui_states.footer_notification = None;
         } else {
             render_footer(self, frame, main_layout[2]);
         }
@@ -178,12 +178,12 @@ impl Narraverse {
 
     pub fn send_error(&mut self, message: String) {
         self.ui_states.error_scroll = 0;
-        self.error_message = message;
+        self.ui_states.error_message = message;
         self.set_state(NarraverseState::Error);
     }
 
     pub fn send_footer_notification(&mut self, message: String) {
-        self.footer_notification = Some(message);
+        self.ui_states.footer_notification = Some(message);
     }
 
     pub fn get_config(&self) -> &NarraverseConfig {
@@ -250,6 +250,10 @@ impl Narraverse {
         &mut self.ui_states.list_states
     }
 
+    pub fn get_error(&self) -> String {
+        self.ui_states.error_message.clone()
+    }
+
     pub fn error_scroll(&mut self) -> u16 {
         self.ui_states.error_scroll
     }
@@ -270,8 +274,6 @@ impl Default for Narraverse {
             verses: NarraverseVerses::default(),
             ui_states: NarraverseUIStates::default(),
             editor: NarraverseEditor::default(),
-            error_message: String::from("No error!"),
-            footer_notification: None,
         }
     }
 }

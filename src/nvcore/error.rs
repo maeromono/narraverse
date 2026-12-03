@@ -15,7 +15,7 @@ pub fn render_error_screen(nv: &mut Narraverse, frame: &mut Frame, area: Rect) {
         .red()
         .bold()
         .wrap(Wrap { trim: false });
-    let error_message_paragraph = Paragraph::new(nv.error_message.clone())
+    let error_message_paragraph = Paragraph::new(nv.get_error())
         .wrap(Wrap { trim: false })
         .scroll((nv.error_scroll(), 0));
     frame.render_widget(error_paragraph, error_layout[0]);
@@ -26,7 +26,6 @@ pub fn handle_keys(nv: &mut Narraverse, key: &KeyEvent) {
     match key.code {
         KeyCode::Esc => {
             nv.set_state_to_previous();
-            nv.error_message = String::new();
         }
         KeyCode::Char('j') | KeyCode::Down => nv.scroll_error_screen(false),
         KeyCode::Char('k') | KeyCode::Up => nv.scroll_error_screen(true),
