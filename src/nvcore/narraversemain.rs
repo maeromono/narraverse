@@ -11,7 +11,9 @@ pub fn render_header(nv: &mut Narraverse, frame: &mut Frame, area: Rect) {
         Layout::horizontal([Constraint::Length(20), Constraint::Fill(1)]).split(area);
     let name_ver = Paragraph::new(format!("narraverse v{}", env!("CARGO_PKG_VERSION")));
     let right_thing = Paragraph::new(match nv.get_state() {
-        NarraverseState::VersePick | NarraverseState::ConfigModal => "maero.surge.sh",
+        NarraverseState::Error | NarraverseState::VersePick | NarraverseState::ConfigModal => {
+            "maero.surge.sh"
+        }
         _ => &nv.get_verse_manifest().current_verse().name,
     })
     .right_aligned();
