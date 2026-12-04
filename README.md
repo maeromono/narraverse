@@ -1,4 +1,6 @@
-<strong>Another save file breaking change possible in v0.5.0. A migration guide will be written when it's released but it's still better to make regular backups!</strong>
+<strong>I'm abandoning this project. I have no motivation to work on it anymore. If you've been using it, please consider a different worldbuilding tool like [Chronicler](https://chronicler.pro/) or [Hammer](https://github.com/Darkrock-Studios/hammer-editor).</strong>
+
+---
 
 # narraverse
 
